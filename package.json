@@ -1,7 +1,7 @@
 {
   "name": "@v0idd0/secscan",
-  "version": "1.0.1",
-  "description": "secscan — find accidentally-committed credentials in any source tree. Detects GitHub PATs, AWS keys, Stripe / OpenAI / Anthropic / Slack / Google / SendGrid tokens, JWTs, PEM private keys. Zero deps, redacts by default. Free forever from vøiddo.",
+  "version": "1.0.2",
+  "description": "Find accidentally committed credentials in a source tree: GitHub tokens, AWS keys, Stripe, OpenAI, Anthropic, Slack, Google and SendGrid keys, JWTs and PEM private keys. No dependencies, redacts output by default.",
   "main": "src/scanner.js",
   "bin": {
     "secscan": "./bin/secscan.js"
@@ -20,8 +20,7 @@
     "github-pat",
     "aws-keys",
     "cli",
-    "devtools",
-    "voiddo"
+    "devtools"
   ],
   "author": "vøiddo <support@voiddo.com> (https://voiddo.com)",
   "license": "MIT",

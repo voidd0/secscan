@@ -67,7 +67,7 @@ secscan --list-patterns
 | Stripe test secret key (`sk_test_…`) | medium |
 | Stripe publishable key (`pk_live_…`) | low |
 
-Patterns are tuned for high precision — we'd rather miss a weird custom format than yell about every base64 string in the codebase.
+Patterns are tuned for high precision: we'd rather miss a weird custom format than yell about every base64 string in the codebase.
 
 ## What it ignores
 
@@ -86,7 +86,7 @@ If you operate at scale and want active credential verification (does this strip
 
 ## FAQ
 
-**Will it catch a custom-format API key our backend issues?** Probably not — we don't pattern-match on entropy alone (too many false positives). If you want your custom format covered, send a PR with a regex and a test fixture.
+**Will it catch a custom-format API key our backend issues?** Probably not, we don't pattern-match on entropy alone (too many false positives). If you want your custom format covered, send a PR with a regex and a test fixture.
 
 **Why redact by default?** Because the typical use case is "scan and tell me if there's a problem", not "show me the secret". When you need the secret to investigate (which char position got pasted?), `--no-redact` exists; we just don't make it the default.
 
@@ -100,13 +100,13 @@ If you operate at scale and want active credential verification (does this strip
 # .git/hooks/pre-commit
 #!/bin/bash
 secscan --json . | jq -e '.count == 0' > /dev/null || {
-  echo "secscan found credentials in your tree — fix before committing."
+  echo "secscan found credentials in your tree, fix before committing."
   secscan
   exit 1
 }
 ```
 
-Exit code is `1` if any findings, `0` if clean — wire it into pre-commit / CI directly.
+Exit code is `1` if any findings, `0` if clean, wire it into pre-commit / CI directly.
 
 ## Programmatic API
 
@@ -119,22 +119,10 @@ for (const f of findings) {
 }
 ```
 
-## More from the studio
-
-This is one tool out of many — see [`from-the-studio.md`](from-the-studio.md) for the full lineup of vøiddo products (other CLI tools, browser extensions, the studio's flagship products and games).
-
-## From the same studio
-
-- **[@v0idd0/jsonyo](https://www.npmjs.com/package/@v0idd0/jsonyo)** — JSON swiss army knife, 18 commands, zero limits
-- **[@v0idd0/envguard](https://www.npmjs.com/package/@v0idd0/envguard)** — stop shipping `.env` drift to staging
-- **[@v0idd0/depcheck](https://www.npmjs.com/package/@v0idd0/depcheck)** — find unused dependencies in one command
-- **[@v0idd0/gitstats](https://www.npmjs.com/package/@v0idd0/gitstats)** — git repo analytics, one command
-- **[View all tools →](https://voiddo.com/tools/)**
-
 ## License
 
 MIT.
 
 ---
 
-Built by [vøiddo](https://voiddo.com/) — a small studio shipping AI-flavoured products, free dev tools, Chrome extensions and weird browser games.
+Maintained by v0idd0.
