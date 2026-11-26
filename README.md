@@ -1,25 +1,10 @@
 # secscan
 
-[![npm version](https://img.shields.io/npm/v/@v0idd0/secscan.svg?color=A0573A)](https://www.npmjs.com/package/@v0idd0/secscan)
-[![npm downloads](https://img.shields.io/npm/dw/@v0idd0/secscan.svg?color=1F1A14)](https://www.npmjs.com/package/@v0idd0/secscan)
-[![License: MIT](https://img.shields.io/badge/license-MIT-A0573A.svg)](LICENSE)
-[![Node ≥14](https://img.shields.io/badge/node-%E2%89%A514-1F1A14)](package.json)
+Scans a folder for credentials committed by accident, such as cloud keys, API tokens and private keys. Use it before a commit or in CI.
 
-Find accidentally-committed credentials in any source tree. Zero deps, fast, redacts by default.
-
-```
-$ secscan
-[critical]  github_pat_classic     ghp_...(32 chars)...ibHy
-            ./scripts/deploy.sh:14:11
-[critical]  aws_access_key         AKIA...(12 chars)...MPLE
-            ./.env.example:5:9
-
-2 findings (2 critical)
-```
-
-## Why secscan
-
-You're about to commit. Your `.env.example` was supposed to have placeholders. Three minutes ago, in a hurry, you copy-pasted real values to test something and forgot to redact. The classic Friday-evening leak. secscan is a pre-commit guard that catches the high-confidence patterns (PATs, AWS keys, OpenAI keys, PEM blocks) and refuses the commit before the leak hits a remote.
+[![npm](https://img.shields.io/npm/v/@v0idd0/secscan?color=00f6d0&labelColor=050914)](https://www.npmjs.com/package/@v0idd0/secscan)
+[![test](https://github.com/voidd0/secscan/actions/workflows/test.yml/badge.svg)](https://github.com/voidd0/secscan/actions/workflows/test.yml)
+[![license](https://img.shields.io/badge/license-MIT-00f6d0?labelColor=050914)](LICENSE)
 
 ## Install
 
@@ -27,102 +12,61 @@ You're about to commit. Your `.env.example` was supposed to have placeholders. T
 npm install -g @v0idd0/secscan
 ```
 
+Or run it once without installing: `npx @v0idd0/secscan --help`. Needs Node.js 18 or newer. No dependencies.
+
+## Example
+
+Scan a small project that holds AWS's documented example key ID (not a real credential). Output from a real run on 2026-11-26. The tool prints absolute paths; here the temporary folder prefix is shortened to `demo/`:
+
+```console
+$ secscan demo
+[critical]  aws_access_key         AKIA...(12 chars)...MPLE
+            demo/src/config.js:1:19
+
+1 finding (1 critical)
+$ echo $?
+1
+```
+
+After the line was removed, the same scan finds nothing and exits with 0:
+
+```console
+$ secscan demo
+no secrets found.
+$ echo $?
+0
+```
+
 ## Usage
 
-```bash
-# Scan current directory
-secscan
+```text
+secscan: find credentials committed by accident
 
-# Scan a specific path
-secscan ./src
+Usage:
+  secscan [path]            scan a path (default: current directory)
+  secscan --json [path]     print findings as JSON
+  secscan --no-redact [p]   show full secret values (for one-off triage only)
+  secscan --list-patterns   list every detector
+  secscan -V, --version     print the version
+  secscan -h, --help        show this help
 
-# JSON output for CI / programmatic use
-secscan --json | jq '.findings[] | select(.severity=="critical")'
+Exit code:
+  0  no findings
+  1  findings present
+  2  bad arguments or read error
 
-# Show full secret value (DANGEROUS, for one-off triage)
-secscan --no-redact ./broken-checkout
-
-# List all detectors this build ships with
-secscan --list-patterns
+Docs and issues: https://github.com/voidd0/secscan
 ```
 
-## What it detects
+## Notes
 
-| kind | severity |
-|---|---|
-| GitHub classic PAT (`ghp_…`) | critical |
-| GitHub fine-grained PAT (`github_pat_…`) | critical |
-| GitHub OAuth / app / refresh tokens | critical |
-| AWS Access Key / Temporary Key (`AKIA…` / `ASIA…`) | critical |
-| Stripe live secret key (`sk_live_…`) | critical |
-| OpenAI API key (sk-…T3BlbkFJ…) | critical |
-| OpenAI project key (`sk-proj-…`) | critical |
-| Anthropic API key (`sk-ant-…`) | critical |
-| npm publish token (`npm_…`) | critical |
-| PEM private key blocks (RSA / OpenSSH / EC / DSA / PGP) | critical |
-| Slack bot/user tokens, incoming webhooks | high |
-| SendGrid API keys | high |
-| Google API key (`AIza…`) | high |
-| Generic JWT (3-segment base64url) | medium |
-| Stripe test secret key (`sk_test_…`) | medium |
-| Stripe publishable key (`pk_live_…`) | low |
-
-Patterns are tuned for high precision: we'd rather miss a weird custom format than yell about every base64 string in the codebase.
-
-## What it ignores
-
-By default: `.git`, `node_modules`, `dist`, `build`, `.venv`, `venv`, `.next`, `.nuxt`, `.svelte-kit`, `coverage`, `.cache`, `.idea`, `.vscode`, `target`, `.gradle`, `.mvn`. Binary files (PNG/JPG/PDF/ZIP/MP3/etc.) are skipped automatically. Files larger than 5 MB are skipped (set a smaller limit by piping individual files).
-
-## Compared to alternatives
-
-| tool | install | precision (false positives) | speed on 1M LOC | runs offline |
-|---|---|---|---|---|
-| secscan | one npm install | high (curated patterns) | <2s | yes |
-| `gitleaks` | go binary or docker | medium-high | seconds | yes |
-| `trufflehog` | go binary | high (active verifier) | minutes (does HTTP) | partial |
-| GitHub secret scanning | GitHub-only | very high (vendor partners) | server-side | no |
-
-If you operate at scale and want active credential verification (does this stripe key still work?), `trufflehog` is the right pick. For a fast pre-commit / pre-push gate that just needs to refuse obvious leaks, secscan is faster typing and faster running.
-
-## FAQ
-
-**Will it catch a custom-format API key our backend issues?** Probably not, we don't pattern-match on entropy alone (too many false positives). If you want your custom format covered, send a PR with a regex and a test fixture.
-
-**Why redact by default?** Because the typical use case is "scan and tell me if there's a problem", not "show me the secret". When you need the secret to investigate (which char position got pasted?), `--no-redact` exists; we just don't make it the default.
-
-**False positive on `sk-...` short strings?** OpenAI key pattern is `^sk-` plus a known suffix substring (`T3BlbkFJ`) plus a length range. Short `sk-` strings (`sk-test_…` examples in test fixtures) don't match.
-
-**Pre-commit hook?** See the snippet below.
-
-## Pre-commit usage
-
-```bash
-# .git/hooks/pre-commit
-#!/bin/bash
-secscan --json . | jq -e '.count == 0' > /dev/null || {
-  echo "secscan found credentials in your tree, fix before committing."
-  secscan
-  exit 1
-}
-```
-
-Exit code is `1` if any findings, `0` if clean, wire it into pre-commit / CI directly.
-
-## Programmatic API
-
-```javascript
-import { scanPath, scanFile, PATTERNS } from '@v0idd0/secscan';
-
-const findings = scanPath('./my-repo');
-for (const f of findings) {
-  if (f.severity === 'critical') alertOps(f);
-}
-```
+Values are redacted by default: only the first and last four characters and the length are shown. The exit code is 1 when anything is found, so the command can fail a CI job or a pre-commit hook. Detectors favour few false alarms, so an unusual custom key format can be missed. Run `secscan --list-patterns` to see what it looks for.
 
 ## License
 
-MIT.
+MIT, see [LICENSE](LICENSE).
 
 ---
 
-Maintained by v0idd0.
+Made by [vøiddo](https://voiddo.com/?src=gh). More command line tools: [voiddo.com/packages](https://voiddo.com/packages/?src=gh).
+We also run data scrapers for job boards, shops and ad libraries: [voiddo.com/scrapers](https://voiddo.com/scrapers/?src=gh).

@@ -1,7 +1,3 @@
-// secscan — find accidentally-committed credentials in source trees.
-// Patterns tuned for high precision (we'd rather miss a weird custom format
-// than yell about every base64 string in the codebase).
-
 'use strict';
 
 const fs = require('fs');

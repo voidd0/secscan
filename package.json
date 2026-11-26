@@ -1,7 +1,7 @@
 {
   "name": "@v0idd0/secscan",
-  "version": "1.0.2",
-  "description": "Find accidentally committed credentials in a source tree: GitHub tokens, AWS keys, Stripe, OpenAI, Anthropic, Slack, Google and SendGrid keys, JWTs and PEM private keys. No dependencies, redacts output by default.",
+  "version": "1.0.3",
+  "description": "Finds credentials committed by accident in a source tree: GitHub tokens, AWS keys, Stripe, OpenAI, Anthropic, Slack, Google and SendGrid keys, JWTs and private keys. Redacts output by default.",
   "main": "src/scanner.js",
   "bin": {
     "secscan": "./bin/secscan.js"
@@ -17,37 +17,30 @@
     "pre-commit",
     "ci",
     "secrets",
-    "github-pat",
     "aws-keys",
-    "cli",
-    "devtools"
+    "cli"
   ],
   "author": "vøiddo <support@voiddo.com> (https://voiddo.com)",
   "license": "MIT",
-  "homepage": "https://tools.voiddo.com/secscan/",
+  "homepage": "https://voiddo.com/packages/#secscan",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/voidd0/secscan.git"
   },
   "bugs": {
-    "url": "https://github.com/voidd0/secscan/issues",
-    "email": "support@voiddo.com"
-  },
-  "funding": {
-    "type": "individual",
-    "url": "https://voiddo.com/contact/"
+    "url": "https://github.com/voidd0/secscan/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=18"
   },
   "files": [
-    "bin/",
-    "src/",
-    "LICENSE",
-    "README.md"
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
   ],
   "os": [
     "darwin",

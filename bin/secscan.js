@@ -6,20 +6,22 @@ const path = require('path');
 const { scanPath, PATTERNS } = require('../src/scanner');
 
 function help() {
-  console.log(`secscan — scan a path for accidentally-committed secrets
+  console.log(`secscan: find credentials committed by accident
 
 Usage:
-  secscan [path]            scan path (default: cwd)
-  secscan --json [path]     emit JSON findings instead of human output
-  secscan --no-redact [p]   show full secret value (DANGEROUS, for one-off triage)
-  secscan --list-patterns   show every detector this build ships with
-  secscan --help            this message
+  secscan [path]            scan a path (default: current directory)
+  secscan --json [path]     print findings as JSON
+  secscan --no-redact [p]   show full secret values (for one-off triage only)
+  secscan --list-patterns   list every detector
+  secscan -V, --version     print the version
+  secscan -h, --help        show this help
 
 Exit code:
   0  no findings
   1  findings present
-  2  invalid args / IO error
-`);
+  2  bad arguments or read error
+
+Docs and issues: https://github.com/voidd0/secscan`);
 }
 
 function listPatterns() {
