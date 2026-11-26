@@ -4,7 +4,7 @@
   "description": "Finds credentials committed by accident in a source tree: GitHub tokens, AWS keys, Stripe, OpenAI, Anthropic, Slack, Google and SendGrid keys, JWTs and private keys. Redacts output by default.",
   "main": "src/scanner.js",
   "bin": {
-    "secscan": "./bin/secscan.js"
+    "secscan": "bin/secscan.js"
   },
   "scripts": {
     "test": "node test.js"
